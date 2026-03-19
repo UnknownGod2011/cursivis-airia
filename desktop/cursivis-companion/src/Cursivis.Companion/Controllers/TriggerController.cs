@@ -264,7 +264,7 @@ public sealed class TriggerController : IDisposable
             var selection = await _selectionDetector.CaptureSelectionAsync(_lastExternalWindow, cancellationToken);
             if (!selection.HasText && !selection.HasImage)
             {
-                // Brief retry — clipboard may not have updated yet after Ctrl+C
+                // Brief retry â€” clipboard may not have updated yet after Ctrl+C
                 await Task.Delay(180, cancellationToken);
                 selection = await _selectionDetector.CaptureSelectionAsync(_lastExternalWindow, cancellationToken);
             }
@@ -902,7 +902,7 @@ public sealed class TriggerController : IDisposable
 
     private async void ResultPanelWindowOnActionSelected(object? sender, Models.AiriaAction action)
     {
-        // User clicked a specific action card — use that action's output as the result and execute.
+        // User clicked a specific action card â€” use that action's output as the result and execute.
         if (string.IsNullOrWhiteSpace(action.Output))
         {
             return;
@@ -930,7 +930,7 @@ public sealed class TriggerController : IDisposable
                 System.Diagnostics.Debug.WriteLine($"[TriggerController] Execution type={exec.Type} requiresApproval={exec.RequiresApproval}");
             }
 
-            // All execution flows require user approval — never auto-execute.
+            // All execution flows require user approval â€” never auto-execute.
             if (exec.RequiresApproval)
             {
                 _orbOverlayWindow.SetState(OrbState.Processing, $"Preparing {action.Label}...");
@@ -938,13 +938,13 @@ public sealed class TriggerController : IDisposable
             }
             else
             {
-                // Low-risk clipboard type — already copied above.
+                // Low-risk clipboard type â€” already copied above.
                 _orbOverlayWindow.SetState(OrbState.Completed, $"{action.Label} copied");
             }
         }
         else
         {
-            // No execution metadata — just copy and show confirmation.
+            // No execution metadata â€” just copy and show confirmation.
             _orbOverlayWindow.SetState(OrbState.Completed, $"{action.Label} copied to clipboard");
         }
     }
@@ -1556,7 +1556,7 @@ public sealed class TriggerController : IDisposable
         }
         else
         {
-            // Single action — check execution type if present, otherwise infer from content type
+            // Single action â€” check execution type if present, otherwise infer from content type
             var bestAction = actions.FirstOrDefault(a => a.Execution is not null) ?? actions[0];
             var execType = bestAction.Execution?.Type;
             var isEmail = string.Equals(execType, "email_insert", StringComparison.OrdinalIgnoreCase)

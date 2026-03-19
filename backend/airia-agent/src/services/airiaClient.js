@@ -1,6 +1,6 @@
 /**
  * airiaClient.js
- * Airia API client — adapter layer for pipeline execution.
+ * Airia API client â€” adapter layer for pipeline execution.
  *
  * All AI calls go through POST /v2/PipelineExecution/{pipelineId}
  * on https://api.airia.ai using the X-API-Key header.
@@ -13,7 +13,7 @@
 
 const DEBUG = process.env.CURSIVIS_DEBUG === "true";
 
-// Lazy reads — evaluated at call time so dotenv has already loaded
+// Lazy reads â€” evaluated at call time so dotenv has already loaded
 function getBaseUrl() { return process.env.AIRIA_BASE_URL || "https://api.airia.ai"; }
 function getPipelineIdEnv() { return process.env.AIRIA_PIPELINE_ID || ""; }
 function getApiKey() { return process.env.AIRIA_API_KEY || ""; }
@@ -72,7 +72,7 @@ export async function executePipeline({
     ...(images?.length ? { images } : {})
   };
 
-  dbg("request", `→ ${url}`);
+  dbg("request", `â†’ ${url}`);
   dbg("input", userInput.slice(0, 200).replace(/\n/g, " "));
 
   let response;
@@ -105,7 +105,7 @@ export async function executePipeline({
     throw new Error(`Airia API returned non-JSON response: ${err.message}`);
   }
 
-  // Extract result — may be a plain string or a JSON string containing the actual content
+  // Extract result â€” may be a plain string or a JSON string containing the actual content
   const rawResult = envelope.result;
   const resultText = Array.isArray(rawResult)
     ? rawResult.join("\n")
@@ -125,7 +125,7 @@ export async function executePipeline({
 }
 
 /**
- * Safe JSON parser — handles fenced code blocks, Airia envelopes, and partial JSON.
+ * Safe JSON parser â€” handles fenced code blocks, Airia envelopes, and partial JSON.
  * Returns null on failure (never throws).
  *
  * @param {string} raw
@@ -170,17 +170,17 @@ export function unwrapAiriaResult(resultText) {
   };
 
   if (!resultText?.trim()) {
-    dbg("unwrap", "empty result → fallback");
+    dbg("unwrap", "empty result â†’ fallback");
     return FALLBACK;
   }
 
-  // The result is a JSON string — parse it
+  // The result is a JSON string â€” parse it
   const parsed = safeParseJson(resultText);
   dbg("unwrap", `parsed=${parsed ? "ok" : "null"} actions=${Array.isArray(parsed?.actions) ? parsed.actions.length : "n/a"} resultText.slice=${resultText.trim().slice(0, 60)}`);
 
   if (!parsed) {
-    // Plain text response — wrap it
-    dbg("unwrap", "plain text response — wrapping as output");
+    // Plain text response â€” wrap it
+    dbg("unwrap", "plain text response â€” wrapping as output");
     return {
       intent: "general_text",
       actions: [{ label: "Result", description: "AI response", output: resultText.trim() }]
@@ -200,7 +200,7 @@ export function unwrapAiriaResult(resultText) {
   if (Array.isArray(parsed.actions) && parsed.actions.length > 0) {
     actions = parsed.actions;
   } else if (typeof parsed.bestAction === "string") {
-    // Intent routing response — convert to action objects
+    // Intent routing response â€” convert to action objects
     const all = [parsed.bestAction, ...(Array.isArray(parsed.alternatives) ? parsed.alternatives : [])];
     actions = all.filter(Boolean).map(a => ({
       label: String(a).replaceAll("_", " "),
@@ -213,7 +213,7 @@ export function unwrapAiriaResult(resultText) {
     actions = [{ label: "Result", description: "AI response", output: parsed.result }];
   }
 
-  // Validate and sanitize each action — be maximally permissive
+  // Validate and sanitize each action â€” be maximally permissive
   actions = actions
     .filter(a => a && typeof a === "object")
     .map(a => {
@@ -244,7 +244,7 @@ export function unwrapAiriaResult(resultText) {
     });
 
   if (!actions.length) {
-    dbg("unwrap", "no actions found → fallback actions");
+    dbg("unwrap", "no actions found â†’ fallback actions");
     return { intent, actions: FALLBACK.actions };
   }
 
@@ -272,7 +272,7 @@ export function buildAiriaPrompt({ text, action, contentType, voiceCommand, role
   let actionSchema, systemInstructions;
 
   if (isMcq) {
-    // Count actual numbered questions — lines starting with a digit followed by . or )
+    // Count actual numbered questions â€” lines starting with a digit followed by . or )
     const questionMatches = text.match(/^\s*(\d+)[\.\)]\s+\S/gm) || [];
     const questionCount = questionMatches.length;
     const multiQuestion = questionCount > 1;
@@ -283,11 +283,11 @@ export function buildAiriaPrompt({ text, action, contentType, voiceCommand, role
 
       systemInstructions = [
         `CRITICAL: There are exactly ${questionCount} questions (numbered: ${questionNumbers.join(", ")}).`,
-        `You MUST return exactly ${questionCount} actions in the actions array — one per question, in order.`,
+        `You MUST return exactly ${questionCount} actions in the actions array â€” one per question, in order.`,
         `Do NOT skip any question. Do NOT merge questions. Answer ALL ${questionCount} questions.`
       ].join(" ");
 
-      // Schema: one entry per question — only label/output/description (matches Airia output schema)
+      // Schema: one entry per question â€” only label/output/description (matches Airia output schema)
       const exampleActions = questionNumbers.map(n => ({
         label: `Q${n}`,
         description: `Correct answer for question ${n}`,
@@ -308,14 +308,14 @@ export function buildAiriaPrompt({ text, action, contentType, voiceCommand, role
     actionSchema = {
       label: "Draft Reply",
       description: "Insert this reply into the email reply compose field",
-      output: "<complete email reply body — ready to insert, no meta-commentary>"
+      output: "<complete email reply body â€” ready to insert, no meta-commentary>"
     };
   } else {
-    systemInstructions = "Produce clear, actionable output. Each action's output must be directly usable — no meta-commentary.";
+    systemInstructions = "Produce clear, actionable output. Each action's output must be directly usable â€” no meta-commentary.";
     actionSchema = {
       label: "<action label>",
       description: "<one sentence describing what this does>",
-      output: "<the actual content — text, rewrite, summary, etc.>"
+      output: "<the actual content â€” text, rewrite, summary, etc.>"
     };
   }
 
@@ -328,23 +328,23 @@ export function buildAiriaPrompt({ text, action, contentType, voiceCommand, role
   };
 
   const parts = [
-    `[Cursivis Enterprise — ${role} role]`,
+    `[Cursivis Enterprise â€” ${role} role]`,
     `Action: ${actionLabel}`,
     `Content type: ${contentType}`,
     systemInstructions,
     voiceCommand ? `Voice command: ${voiceCommand}` : null,
     "",
-    "Return STRICT JSON only — no markdown, no explanation, no extra text:",
+    "Return STRICT JSON only â€” no markdown, no explanation, no extra text:",
     JSON.stringify(responseSchema, null, 2),
     "",
     "RULES:",
     "- output field must contain the actual usable content, never meta-commentary",
     "- never put raw JSON in the output field",
-    isMultiMcq ? `- actions array MUST have exactly ${actionSchema.length} entries — one per question, in order` : null,
-    isMcq ? "- ANSWER EVERY QUESTION — do not skip any" : null,
+    isMultiMcq ? `- actions array MUST have exactly ${actionSchema.length} entries â€” one per question, in order` : null,
+    isMcq ? "- ANSWER EVERY QUESTION â€” do not skip any" : null,
     isMcq ? `- label must be Q<number> (e.g. Q1, Q2, Q3...)` : null,
     isMcq ? `- output must be the exact answer key and text e.g. "b. Minerals"` : null,
-    isEmail ? "- output must be the complete reply body, ready to insert — no subject line prefix" : null,
+    isEmail ? "- output must be the complete reply body, ready to insert â€” no subject line prefix" : null,
     "",
     "Selected content:",
     text.slice(0, 8000)

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * airiaAgent.js
  * Cursivis Enterprise agentic layer.
  *
@@ -143,43 +143,53 @@ export async function analyzeSelection({
     rolePreset
   });
 
-  // If image is provided, append as base64 in the images array
   const images = imageBase64 ? [imageBase64] : undefined;
 
   const { result, executionId, latencyMs } = await executePipeline({ userInput, images });
 
-  let structured = { intent: "general_text", actions: [] };
-  try {
-    const parsed = JSON.parse(result.trim());
-    if (parsed && Array.isArray(parsed.actions) && parsed.actions.length > 0) {
-      structured = {
-        intent: String(parsed.intent || "general_text"),
-        actions: parsed.actions.map(a => ({
-          label: String(a.label || "Action"),
-          description: String(a.description || ""),
-          output: String(a.output ?? ""),
-          ...(a.execution ? { execution: a.execution } : {})
-        }))
-      };
-    }
-  } catch { /* plain text */ }
+  // Unwrap and normalize the Airia response into { intent, actions[] }
+  let structured = unwrapAiriaResult(result);
 
-  const firstOutput = structured.actions[0]?.output?.trim() || "";
+  // If unwrap produced no usable actions, try a direct JSON.parse as fallback
+  if (!structured.actions?.length) {
+    console.warn("[analyzeSelection] unwrapAiriaResult returned 0 actions — trying direct parse");
+    try {
+      const direct = JSON.parse(result.trim());
+      if (Array.isArray(direct?.actions) && direct.actions.length > 0) {
+        structured = {
+          intent: String(direct.intent || "general_text"),
+          actions: direct.actions.map(a => ({
+            label: String(a.label || "Action"),
+            description: String(a.description || ""),
+            output: String(a.output ?? ""),
+            ...(a.execution ? { execution: a.execution } : {})
+          }))
+        };
+        console.log(`[analyzeSelection] direct parse recovered ${structured.actions.length} actions`);
+      }
+    } catch { /* not JSON, leave structured as-is */ }
+  }
+
+  // Primary text: best action output — never show raw JSON to the user
+  const firstOutput = structured.actions?.[0]?.output?.trim() || "";
   const isRawJson = firstOutput.startsWith("{") || firstOutput.startsWith("[");
   let primaryText;
   if (firstOutput && !isRawJson) {
     primaryText = firstOutput;
-  } else if (structured.actions.length > 0) {
-    primaryText = "Result ready. See action cards below.";
+  console.log(`[analyzeSelection] actions=${structured.actions.length} preview=${JSON.stringify(primaryText.slice(0,80))}`);
+    // Actions exist but output is empty/JSON — use a summary placeholder
+    primaryText = "Result processed. See action cards below.";
   } else {
-    const resultIsJson = result.trim().startsWith("{") || result.trim().startsWith("[");
-    primaryText = resultIsJson ? "Result ready. See action cards below." : (result || "");
+    // No structured data at all — show raw result only if it's not JSON
+    const rawIsJson = result.trim().startsWith("{") || result.trim().startsWith("[");
+    primaryText = rawIsJson ? "Result processed. See action cards below." : (result || "");
   }
 
-  console.log("[analyzeSelection] actions=${structured.actions.length} preview=${JSON.stringify(primaryText.slice(0,80))}");
+  console.log(`[analyzeSelection] primaryText.len=${primaryText.length} structured.actions=${structured.actions?.length ?? 0} preview=${JSON.stringify(primaryText.slice(0, 80))}`);
 
   return { text: primaryText, structured, executionId, latencyMs };
 }
+
 
 // ── Browser action planning ───────────────────────────────────────────────────
 export async function generateActionPlan(task, {

@@ -1,6 +1,6 @@
 /**
  * app.js
- * Cursivis Enterprise — Express application factory.
+ * Cursivis Enterprise â€” Express application factory.
  * Powered by Airia pipeline execution.
  */
 
@@ -71,7 +71,7 @@ export function createApp() {
     }
   });
 
-  // ── Health ──────────────────────────────────────────────────────────────────
+  // â”€â”€ Health â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   app.get("/health", (_req, res) => {
     res.json({
       ok: true,
@@ -83,13 +83,13 @@ export function createApp() {
     });
   });
 
-  // ── Modular routes ──────────────────────────────────────────────────────────
+  // â”€â”€ Modular routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   app.use("/agent", agentRouter);
   app.use("/voice", voiceRouter);
   app.use("/plan", planRouter);
   app.use("/execute-action", executeRouter);
 
-  // ── /analyze — companion app route ─────────────────────────────────────────
+  // â”€â”€ /analyze â€” companion app route â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   app.post("/analyze", async (req, res) => {
     const body = req.body ?? {};
     const {
@@ -169,7 +169,7 @@ export function createApp() {
     }
   });
 
-  // ── /suggest-actions — guided mode ─────────────────────────────────────────
+  // â”€â”€ /suggest-actions â€” guided mode â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   app.post("/suggest-actions", async (req, res) => {
     const body = req.body ?? {};
     const { requestId, mode = "guided", selection = {}, context = {} } = body;
@@ -211,7 +211,7 @@ export function createApp() {
     }
   });
 
-  // ── /transcribe — voice transcription (inline, no router delegation) ────────
+  // â”€â”€ /transcribe â€” voice transcription (inline, no router delegation) â”€â”€â”€â”€â”€â”€â”€â”€
   app.post("/transcribe", async (req, res) => {
     const { audioBase64, textCommand } = req.body ?? {};
     if (!audioBase64 && !textCommand) {
@@ -228,7 +228,7 @@ export function createApp() {
       }
       const userInput = commandText
         ? `You are a voice command processor for Cursivis Enterprise. Clean and return this command as plain text only:\n\n${commandText}`
-        : "Voice command received — please type your command.";
+        : "Voice command received â€” please type your command.";
       const { result, latencyMs } = await executePipeline({ userInput });
       return res.json({ text: result, latencyMs, timestampUtc: new Date().toISOString() });
     } catch (err) {
@@ -238,7 +238,7 @@ export function createApp() {
     }
   });
 
-  // ── /plan-browser-action — legacy compat ────────────────────────────────────
+  // â”€â”€ /plan-browser-action â€” legacy compat â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   app.post("/plan-browser-action", async (req, res) => {
     const { text, originalText, resultText, action, contentType, browserContext, voiceCommand } = req.body ?? {};
     if (!browserContext) {
