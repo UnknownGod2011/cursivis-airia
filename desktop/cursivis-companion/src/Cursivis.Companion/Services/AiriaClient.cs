@@ -679,7 +679,7 @@ public sealed class AiriaClient : IDisposable
                 if ((int)statusCode == 429)
                 {
                     var retry = parsed.RetryAfterSec ?? 30;
-                    return $"Nova quota/rate limit reached for the current API key or project. Retry after about {retry} seconds, or switch to a different key/project with available quota.";
+                    return $"Airia quota/rate limit reached for the current API key or project. Retry after about {retry} seconds, or switch to a different key/project with available quota.";
                 }
 
                 return message;
